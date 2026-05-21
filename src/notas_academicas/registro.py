@@ -11,12 +11,20 @@ class NotaInvalidaError(ValueError):
     pass
 
 
+class NotaNoEncontradaError(LookupError):
+    pass
+
+
 @dataclass(frozen=True)
 class NotaAcademica:
     estudiante_id: str
     materia: str
     semestre: str
     valor: float
+
+    @property
+    def esta_aprobada(self) -> bool:
+        return self.valor >= NOTA_APROBACION
 
 
 class RegistroNotas:
@@ -36,14 +44,21 @@ class RegistroNotas:
         return nota_academica
 
     def esta_aprobada(self, estudiante_id: str, materia: str, semestre: str) -> bool:
+        return self._buscar_nota(estudiante_id, materia, semestre).esta_aprobada
+
+    def _buscar_nota(
+        self, estudiante_id: str, materia: str, semestre: str
+    ) -> NotaAcademica:
         for nota in self._notas:
             if (
                 nota.estudiante_id == estudiante_id
                 and nota.materia == materia
                 and nota.semestre == semestre
             ):
-                return nota.valor >= NOTA_APROBACION
-        raise LookupError("No existe una nota registrada para esa materia en ese semestre")
+                return nota
+        raise NotaNoEncontradaError(
+            "No existe una nota registrada para esa materia en ese semestre"
+        )
 
     def _validar_nota(self, nota: Real) -> float:
         if not isinstance(nota, Real):
