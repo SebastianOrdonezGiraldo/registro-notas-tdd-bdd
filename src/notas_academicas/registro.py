@@ -4,6 +4,7 @@ from numbers import Real
 
 NOTA_MINIMA = 0.0
 NOTA_MAXIMA = 5.0
+NOTA_APROBACION = 3.0
 
 
 class NotaInvalidaError(ValueError):
@@ -33,6 +34,16 @@ class RegistroNotas:
         nota_academica = NotaAcademica(estudiante_id, materia, semestre, valor)
         self._notas.append(nota_academica)
         return nota_academica
+
+    def esta_aprobada(self, estudiante_id: str, materia: str, semestre: str) -> bool:
+        for nota in self._notas:
+            if (
+                nota.estudiante_id == estudiante_id
+                and nota.materia == materia
+                and nota.semestre == semestre
+            ):
+                return nota.valor >= NOTA_APROBACION
+        raise LookupError("No existe una nota registrada para esa materia en ese semestre")
 
     def _validar_nota(self, nota: Real) -> float:
         if not isinstance(nota, Real):
