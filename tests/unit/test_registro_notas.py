@@ -1,6 +1,7 @@
 import pytest
 
 from notas_academicas.registro import (
+    NotaDuplicadaError,
     NotaInvalidaError,
     RegistroNotas,
     SinNotasRegistradasError,
@@ -89,3 +90,37 @@ def test_cp_010_promedio_sin_notas_lanza_error_claro():
 
     with pytest.raises(SinNotasRegistradasError, match="no tiene notas"):
         registro.promedio_estudiante("E001")
+
+
+def test_cp_011_registrar_primera_nota_de_materia_semestre_es_permitido():
+    registro = RegistroNotas()
+
+    registro.registrar_nota("E001", "PRU101", "2026-1", 4.0)
+
+    assert len(registro.notas) == 1
+
+
+def test_cp_012_registrar_misma_materia_mismo_semestre_lanza_error_claro():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 4.0)
+
+    with pytest.raises(NotaDuplicadaError, match="ya existe una nota"):
+        registro.registrar_nota("E001", "PRU101", "2026-1", 4.8)
+
+
+def test_cp_013_registrar_misma_materia_en_semestre_diferente_es_permitido():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 4.0)
+
+    registro.registrar_nota("E001", "PRU101", "2026-2", 4.8)
+
+    assert len(registro.notas) == 2
+
+
+def test_cp_014_registrar_misma_materia_semestre_para_otro_estudiante_es_permitido():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 4.0)
+
+    registro.registrar_nota("E002", "PRU101", "2026-1", 3.8)
+
+    assert len(registro.notas) == 2
