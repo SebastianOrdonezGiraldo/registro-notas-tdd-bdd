@@ -11,6 +11,10 @@ class NotaInvalidaError(ValueError):
     pass
 
 
+class NotaDuplicadaError(ValueError):
+    pass
+
+
 class NotaNoEncontradaError(LookupError):
     pass
 
@@ -42,6 +46,16 @@ class RegistroNotas:
     def registrar_nota(
         self, estudiante_id: str, materia: str, semestre: str, nota: Real
     ) -> NotaAcademica:
+        if any(
+            registrada.estudiante_id == estudiante_id
+            and registrada.materia == materia
+            and registrada.semestre == semestre
+            for registrada in self._notas
+        ):
+            raise NotaDuplicadaError(
+                "ya existe una nota para esa materia en ese semestre"
+            )
+
         valor = self._validar_nota(nota)
         nota_academica = NotaAcademica(estudiante_id, materia, semestre, valor)
         self._notas.append(nota_academica)
