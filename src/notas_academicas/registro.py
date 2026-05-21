@@ -15,6 +15,10 @@ class NotaNoEncontradaError(LookupError):
     pass
 
 
+class SinNotasRegistradasError(ValueError):
+    pass
+
+
 @dataclass(frozen=True)
 class NotaAcademica:
     estudiante_id: str
@@ -45,6 +49,12 @@ class RegistroNotas:
 
     def esta_aprobada(self, estudiante_id: str, materia: str, semestre: str) -> bool:
         return self._buscar_nota(estudiante_id, materia, semestre).esta_aprobada
+
+    def promedio_estudiante(self, estudiante_id: str) -> float:
+        notas = [nota.valor for nota in self._notas if nota.estudiante_id == estudiante_id]
+        if not notas:
+            raise SinNotasRegistradasError("El estudiante no tiene notas registradas")
+        return sum(notas) / len(notas)
 
     def _buscar_nota(
         self, estudiante_id: str, materia: str, semestre: str
