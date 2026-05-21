@@ -1,1 +1,33 @@
+import pytest
 
+from notas_academicas.registro import NotaInvalidaError, RegistroNotas
+
+
+def test_cp_001_registrar_nota_valida_guarda_el_valor():
+    registro = RegistroNotas()
+
+    nota = registro.registrar_nota("E001", "PRU101", "2026-1", 4.2)
+
+    assert nota.valor == 4.2
+
+
+def test_cp_002_registrar_nota_menor_a_cero_lanza_error_claro():
+    registro = RegistroNotas()
+
+    with pytest.raises(NotaInvalidaError, match="entre 0.0 y 5.0"):
+        registro.registrar_nota("E001", "PRU101", "2026-1", -0.1)
+
+
+def test_cp_003_registrar_nota_en_limite_superior_es_valida():
+    registro = RegistroNotas()
+
+    nota = registro.registrar_nota("E001", "PRU101", "2026-1", 5.0)
+
+    assert nota.valor == 5.0
+
+
+def test_cp_004_registrar_nota_no_numerica_lanza_error_claro():
+    registro = RegistroNotas()
+
+    with pytest.raises(NotaInvalidaError, match="numerica"):
+        registro.registrar_nota("E001", "PRU101", "2026-1", "cuatro")
