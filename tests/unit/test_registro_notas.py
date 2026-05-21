@@ -1,6 +1,10 @@
 import pytest
 
-from notas_academicas.registro import NotaInvalidaError, RegistroNotas
+from notas_academicas.registro import (
+    NotaInvalidaError,
+    RegistroNotas,
+    SinNotasRegistradasError,
+)
 
 
 def test_cp_001_registrar_nota_valida_guarda_el_valor():
@@ -58,3 +62,30 @@ def test_cp_007_nota_justo_encima_de_tres_aprueba():
     aprobada = registro.esta_aprobada("E001", "PRU101", "2026-1")
 
     assert aprobada is True
+
+
+def test_cp_008_promedio_con_varias_notas_calcula_la_media():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 4.0)
+    registro.registrar_nota("E001", "MAT101", "2026-1", 3.0)
+    registro.registrar_nota("E001", "ING101", "2026-1", 2.0)
+
+    promedio = registro.promedio_estudiante("E001")
+
+    assert promedio == pytest.approx(3.0)
+
+
+def test_cp_009_promedio_con_una_sola_nota_retorna_la_misma_nota():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 4.5)
+
+    promedio = registro.promedio_estudiante("E001")
+
+    assert promedio == pytest.approx(4.5)
+
+
+def test_cp_010_promedio_sin_notas_lanza_error_claro():
+    registro = RegistroNotas()
+
+    with pytest.raises(SinNotasRegistradasError, match="no tiene notas"):
+        registro.promedio_estudiante("E001")
