@@ -50,11 +50,14 @@ class RegistroNotas:
     def esta_aprobada(self, estudiante_id: str, materia: str, semestre: str) -> bool:
         return self._buscar_nota(estudiante_id, materia, semestre).esta_aprobada
 
+    def notas_de_estudiante(self, estudiante_id: str) -> tuple[NotaAcademica, ...]:
+        return tuple(nota for nota in self._notas if nota.estudiante_id == estudiante_id)
+
     def promedio_estudiante(self, estudiante_id: str) -> float:
-        notas = [nota.valor for nota in self._notas if nota.estudiante_id == estudiante_id]
+        notas = self.notas_de_estudiante(estudiante_id)
         if not notas:
             raise SinNotasRegistradasError("El estudiante no tiene notas registradas")
-        return sum(notas) / len(notas)
+        return sum(nota.valor for nota in notas) / len(notas)
 
     def _buscar_nota(
         self, estudiante_id: str, materia: str, semestre: str
