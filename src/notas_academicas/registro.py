@@ -46,12 +46,7 @@ class RegistroNotas:
     def registrar_nota(
         self, estudiante_id: str, materia: str, semestre: str, nota: Real
     ) -> NotaAcademica:
-        if any(
-            registrada.estudiante_id == estudiante_id
-            and registrada.materia == materia
-            and registrada.semestre == semestre
-            for registrada in self._notas
-        ):
+        if self._ya_existe_nota(estudiante_id, materia, semestre):
             raise NotaDuplicadaError(
                 "ya existe una nota para esa materia en ese semestre"
             )
@@ -77,14 +72,25 @@ class RegistroNotas:
         self, estudiante_id: str, materia: str, semestre: str
     ) -> NotaAcademica:
         for nota in self._notas:
-            if (
-                nota.estudiante_id == estudiante_id
-                and nota.materia == materia
-                and nota.semestre == semestre
-            ):
+            if self._coincide_clave(nota, estudiante_id, materia, semestre):
                 return nota
         raise NotaNoEncontradaError(
             "No existe una nota registrada para esa materia en ese semestre"
+        )
+
+    def _ya_existe_nota(self, estudiante_id: str, materia: str, semestre: str) -> bool:
+        return any(
+            self._coincide_clave(nota, estudiante_id, materia, semestre)
+            for nota in self._notas
+        )
+
+    def _coincide_clave(
+        self, nota: NotaAcademica, estudiante_id: str, materia: str, semestre: str
+    ) -> bool:
+        return (
+            nota.estudiante_id == estudiante_id
+            and nota.materia == materia
+            and nota.semestre == semestre
         )
 
     def _validar_nota(self, nota: Real) -> float:
