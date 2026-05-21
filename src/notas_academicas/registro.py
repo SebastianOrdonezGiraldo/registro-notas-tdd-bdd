@@ -2,6 +2,10 @@ from dataclasses import dataclass
 from numbers import Real
 
 
+NOTA_MINIMA = 0.0
+NOTA_MAXIMA = 5.0
+
+
 class NotaInvalidaError(ValueError):
     pass
 
@@ -15,15 +19,24 @@ class NotaAcademica:
 
 
 class RegistroNotas:
-    def __init__(self):
-        self.notas = []
+    def __init__(self) -> None:
+        self._notas: list[NotaAcademica] = []
 
-    def registrar_nota(self, estudiante_id, materia, semestre, nota):
+    @property
+    def notas(self) -> tuple[NotaAcademica, ...]:
+        return tuple(self._notas)
+
+    def registrar_nota(
+        self, estudiante_id: str, materia: str, semestre: str, nota: Real
+    ) -> NotaAcademica:
+        valor = self._validar_nota(nota)
+        nota_academica = NotaAcademica(estudiante_id, materia, semestre, valor)
+        self._notas.append(nota_academica)
+        return nota_academica
+
+    def _validar_nota(self, nota: Real) -> float:
         if not isinstance(nota, Real):
             raise NotaInvalidaError("La nota debe ser numerica")
-        if nota < 0.0 or nota > 5.0:
+        if nota < NOTA_MINIMA or nota > NOTA_MAXIMA:
             raise NotaInvalidaError("La nota debe estar entre 0.0 y 5.0")
-
-        nota_academica = NotaAcademica(estudiante_id, materia, semestre, float(nota))
-        self.notas.append(nota_academica)
-        return nota_academica
+        return float(nota)
