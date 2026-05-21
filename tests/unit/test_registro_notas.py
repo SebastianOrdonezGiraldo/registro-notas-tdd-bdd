@@ -31,3 +31,30 @@ def test_cp_004_registrar_nota_no_numerica_lanza_error_claro():
 
     with pytest.raises(NotaInvalidaError, match="numerica"):
         registro.registrar_nota("E001", "PRU101", "2026-1", "cuatro")
+
+
+def test_cp_005_nota_justo_debajo_de_tres_reprueba():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 2.9)
+
+    aprobada = registro.esta_aprobada("E001", "PRU101", "2026-1")
+
+    assert aprobada is False
+
+
+def test_cp_006_nota_en_tres_cero_aprueba():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 3.0)
+
+    aprobada = registro.esta_aprobada("E001", "PRU101", "2026-1")
+
+    assert aprobada is True
+
+
+def test_cp_007_nota_justo_encima_de_tres_aprueba():
+    registro = RegistroNotas()
+    registro.registrar_nota("E001", "PRU101", "2026-1", 3.1)
+
+    aprobada = registro.esta_aprobada("E001", "PRU101", "2026-1")
+
+    assert aprobada is True
