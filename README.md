@@ -58,3 +58,44 @@ Para estos casos se toma una decision explicita: el duplicado se valida por estu
 | CP-012 | R4: no duplicar nota | Rechazar segunda nota para la misma materia en el mismo semestre | Ya existe una nota de E001 en PRU101 durante 2026-1 | estudiante: E001; materia: PRU101; semestre: 2026-1; nota nueva: 4.8 | 1. Registrar una nota inicial. 2. Intentar registrar otra nota con la misma materia y semestre. | El sistema rechaza el registro e informa que ya existe una nota para esa materia en ese semestre | Negativo |
 | CP-013 | R4: no duplicar nota | Permitir la misma materia en un semestre diferente | Ya existe una nota de E001 en PRU101 durante 2026-1 | estudiante: E001; materia: PRU101; semestre: 2026-2; nota nueva: 4.8 | 1. Registrar una nota en 2026-1. 2. Registrar otra nota de la misma materia en 2026-2. | La segunda nota queda registrada correctamente | Positivo |
 | CP-014 | R4: no duplicar nota | Permitir la misma materia y semestre para otro estudiante | Ya existe una nota de E001 en PRU101 durante 2026-1 | estudiante nuevo: E002; materia: PRU101; semestre: 2026-1; nota nueva: 3.8 | 1. Registrar una nota para E001. 2. Registrar la misma materia y semestre para E002. | La nota de E002 queda registrada correctamente | Positivo |
+
+## Estructura del repositorio
+
+```text
+src/notas_academicas/registro.py          Codigo de produccion
+tests/unit/test_registro_notas.py         Tests unitarios TDD
+tests/bdd/features/registro_notas.feature Escenarios Gherkin
+tests/bdd/steps/test_registro_notas_steps.py Step definitions BDD
+.github/workflows/ci.yml                  Pipeline de GitHub Actions
+```
+
+## Ejecucion local
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+.\.venv\Scripts\python -m pytest --cov=notas_academicas --cov-report=term-missing --cov-fail-under=80
+```
+
+## Pipeline CI/CD
+
+El workflow de GitHub Actions se ejecuta en cada push o pull request hacia `main`. El pipeline instala dependencias, ejecuta pruebas unitarias y BDD en una sola corrida, genera reporte de cobertura y falla si la cobertura total baja de 80%.
+
+## Reporte de cobertura
+
+```text
+Name                               Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------
+src\notas_academicas\registro.py      59      1     12      2    96%   75->74, 77
+------------------------------------------------------------------------------
+TOTAL                                 59      1     12      2    96%
+
+Required test coverage of 80% reached. Total coverage: 95.77%
+23 passed, 13 warnings
+```
+
+## Parte 6: Reflexion
+
+Disenar los casos de prueba antes de programar obligo a separar el problema de la solucion. En vez de empezar pensando en clases o funciones, primero quedaron claros los rangos validos, los errores esperados, los bordes y las reglas de negocio ambiguas. Eso redujo el riesgo de escribir codigo que "funciona" para el caso feliz pero no responde a lo que realmente debe validar un tester.
+
+Lo mas dificil de seguir TDD fue respetar la fase RED sin adelantar implementacion. La tentacion de saltarse pasos aparecio especialmente en la regla de duplicados, porque era facil imaginar la solucion completa antes de escribir la prueba. Hacer commits separados ayudo a dejar evidencia del proceso y a detectar detalles concretos, como el mensaje exacto del error de duplicado.
